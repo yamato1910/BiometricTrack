@@ -1,21 +1,20 @@
 // Firebase Configuration
-// Copy this file to 'firebase-config.js' and replace with your actual Firebase credentials
-
 const firebaseConfig = {
-    apiKey: "DEMO_MODE",
-    authDomain: "demo.firebaseapp.com",
-    databaseURL: "https://demo-default-rtdb.firebaseio.com",
-    projectId: "demo",
-    storageBucket: "demo.appspot.com",
-    messagingSenderId: "000000000000",
-    appId: "demo:app:id"
+  apiKey: "AIzaSyDT93xIPwFDQX6yepdQlKV6oQLj7zHhcbw",
+  authDomain: "smart-classroom-45264.firebaseapp.com",
+  databaseURL: "https://smart-classroom-45264-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "smart-classroom-45264",
+  storageBucket: "smart-classroom-45264.firebasestorage.app",
+  messagingSenderId: "289818092703",
+  appId: "1:289818092703:web:6d1106f179dff897c9eeaa",
+  measurementId: "G-3NVW5LSW9F"
 };
 
-// Initialize Firebase (this will fail in demo mode, which is expected)
-try {
+// Initialize Firebase
+if (typeof firebase !== 'undefined') {
     firebase.initializeApp(firebaseConfig);
     var database = firebase.database();
-} catch (error) {
-    console.log('Running in demo mode - Firebase not configured');
-    // App will automatically load demo data
+    console.log('Firebase initialized with Project ID: ' + firebaseConfig.projectId);
+} else {
+    console.error('Firebase SDK not loaded!');
 }

@@ -11,7 +11,7 @@ function initEmailJS() {
     // Initialize EmailJS with public key
     // You can sign up for free at https://www.emailjs.com/
     // For now, we'll use a demo setup message
-    emailjs.init('YOUR_PUBLIC_KEY'); // Replace with your EmailJS public key
+    emailjs.init('3QFwpjn6ZLme1X4-b'); // Replace with your EmailJS public key
 
     // Load saved settings from localStorage
     const saved = localStorage.getItem('emailSettings');
@@ -51,7 +51,7 @@ function initSettings() {
 }
 
 function validateEmailSetup() {
-    const apiKey = 'YOUR_PUBLIC_KEY'; // This should be replaced with actual key
+    const apiKey = '3QFwpjn6ZLme1X4-b'; // This should be replaced with actual key
     if (apiKey === 'YOUR_PUBLIC_KEY') {
         alert('EmailJS is not configured yet!\n\n' +
             'To enable email reports:\n' +
@@ -122,7 +122,7 @@ async function sendEmail(isTest = false) {
 
     try {
         // Replace 'YOUR_SERVICE_ID' and 'YOUR_TEMPLATE_ID' with your EmailJS IDs
-        await emailjs.send('YOUR_SERVICE_ID', 'YOUR_TEMPLATE_ID', emailParams);
+        await emailjs.send('service_0m9vybc', 'template_px6e49f', emailParams);
 
         emailSettings.lastSent = new Date().toISOString();
         localStorage.setItem('emailSettings', JSON.stringify(emailSettings));
