@@ -117,7 +117,9 @@ async function loadAttendanceData() {
 
             // Find the user info matching this fingerprint ID
             // usersData structure: { id: "firebase_key", fingerprintId: "1", name: "John", ... }
-            const user = usersData.find(u => u.fingerprintId === fingerprintId);
+            // Find the user info matching this fingerprint ID
+            // Safe comparison by converting both to strings
+            const user = usersData.find(u => String(u.fingerprintId) === String(fingerprintId));
             const userName = user ? user.name : `Unknown (${fingerprintId})`;
             const userDept = user ? user.department : 'N/A';
 
