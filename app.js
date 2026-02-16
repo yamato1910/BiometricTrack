@@ -86,40 +86,54 @@ function initFirebase() {
 }
 
 function setupRealtimeListeners() {
-    // Listen for new attendance records
+    // Listen for ANY changes in attendance (new records for existing users)
     const attendanceRef = database.ref('attendance');
 
-    const listener = attendanceRef.on('child_added', (snapshot) => {
-        const data = snapshot.val();
-        if (data) {
-            // Update UI with new record
-            updateDashboardStats();
-            addActivityItem(data);
-        }
+    // Using 'value' event is simpler here: it fires whenever any data changes.
+    // For a larger app, we would use 'child_added'/'child_changed' more carefully,
+    // but here effective refreshing ensures the dashboard is always 100% in sync.
+    const listener = attendanceRef.on('value', (snapshot) => {
+        // Reload all data to ensure sorting and user mapping is correct
+        loadAttendanceData();
     });
 
-    realtimeListeners.push({ ref: attendanceRef, event: 'child_added', listener });
+    realtimeListeners.push({ ref: attendanceRef, event: 'value', listener });
 }
 
 // ===== Data Loading =====
 async function loadAttendanceData() {
     try {
+        // Ensure users are loaded first so we can map IDs to names
+        if (usersData.length === 0) {
+            await loadUsersData();
+        }
+
         const snapshot = await database.ref('attendance').once('value');
         attendanceData = [];
 
         snapshot.forEach((childSnapshot) => {
-            const userId = childSnapshot.key;
+            const fingerprintId = childSnapshot.key; // The key is the Fingerprint ID (e.g. "1")
             const userRecords = childSnapshot.val();
 
-            Object.keys(userRecords).forEach(timestamp => {
-                const record = userRecords[timestamp];
+            // Find the user info matching this fingerprint ID
+            // usersData structure: { id: "firebase_key", fingerprintId: "1", name: "John", ... }
+            const user = usersData.find(u => u.fingerprintId === fingerprintId);
+            const userName = user ? user.name : `Unknown (${fingerprintId})`;
+            const userDept = user ? user.department : 'N/A';
+
+            Object.keys(userRecords).forEach(pushId => {
+                const record = userRecords[pushId];
+
+                // Timestamp is inside the record value now
+                const timestamp = record.timestamp || Date.now();
+
                 attendanceData.push({
-                    id: `${userId}_${timestamp}`,
-                    userId: record.userId || userId,
-                    name: record.name || 'Unknown',
+                    id: pushId,
+                    userId: fingerprintId, // This is the simple ID (1, 2, etc.)
+                    name: userName,
                     status: record.status || 'check-in',
-                    timestamp: parseInt(timestamp),
-                    department: record.department || 'N/A'
+                    timestamp: timestamp,
+                    department: userDept
                 });
             });
         });
@@ -133,7 +147,8 @@ async function loadAttendanceData() {
 
     } catch (error) {
         console.error('Error loading attendance data:', error);
-        loadDemoData();
+        // Do not load demo data on error if we are connected, might just be empty
+        if (attendanceData.length === 0) renderAttendanceTable();
     }
 }
 
